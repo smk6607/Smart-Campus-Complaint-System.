@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Campus Complaint System</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: Arial, sans-serif;
+      color: #334155;
+      background: linear-gradient(135deg, #eef2ff, #e0e7ff, #f5f3ff);
+    }
+
+    .header, .card, footer {
+      background: rgba(255,255,255,.88);
+      border: 1px solid white;
+      border-radius: 18px;
+      box-shadow: 0 8px 28px rgba(30,41,59,.07);
+    }
+
+    .header {
+      padding: 28px 18px;
+      text-align: center;
+    }
+
+    .header h1 {
+      color: #4f46e5;
+      margin: 0;
+      font-size: 27px;
+    }
+
+    .header p { color: #64748b; }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    nav a {
+      color: #4f46e5;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .intro {
+      text-align: center;
+      padding: 35px 10px 15px;
+    }
+
+    .intro h2 { color: #312e81; }
+
+    .container {
+      max-width: 850px;
+      margin: auto;
+    }
+
+    .card {
+      padding: 25px;
+      margin: 22px auto;
+    }
+
+    h2 { color: #3730a3; }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 13px;
+      margin-top: 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 15px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #818cf8;
+      border-color: #6366f1;
+    }
+
+    button {
+      border: 0;
+      border-radius: 30px;
+      padding: 13px 22px;
+      margin-top: 18px;
+      background: linear-gradient(135deg,#6366f1,#7c3aed);
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .full { width: 100%; }
+
+    .message {
+      margin-top: 15px;
+      padding: 13px;
+      border-radius: 10px;
+      display: none;
+      overflow-wrap: anywhere;
+    }
+
+    .success { display: block; background: #dcfce7; color: #166534; }
+    .error { display: block; background: #fee2e2; color: #991b1b; }
+
+    .tracking-result {
+      margin-top: 18px;
+      padding: 15px;
+      border-radius: 12px;
+      background: #eef2ff;
+      display: none;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+      gap: 15px;
+    }
+
+    .info-box {
+      padding: 18px;
+      background: #f1f5f9;
+      border-radius: 12px;
+    }
+
+    footer {
+      max-width: 850px;
+      margin: 30px auto 0;
+      padding: 20px;
+      text-align: center;
+      color: #64748b;
+    }
+
+    .small {
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    @media(max-width:600px) {
+      body { padding: 10px; }
+      .card { padding: 18px; }
+      .header h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="header">
+  <h1>SMART CAMPUS</h1>
+  <p>Digital Complaint & Grievance Management System</p>
+  <strong>PDA College of Engineering</strong>
+  <p>Aiwan-E-Shahi Area, Kalaburagi, Karnataka - 585102</p>
+
+  <nav>
+    <a href="#submit">Submit Complaint</a>
+    <a href="#womens">Women's Welfare</a>
+    <a href="#tracking">Track Complaint</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<div class="intro">
+  <h2>Your Campus. Your Voice. Our Responsibility.</h2>
+  <p>Report campus problems and follow their resolution.</p>
+</div>
+
+<main class="container">
+
+  <section class="card" id="submit">
+    <h2>Submit a General Complaint</h2>
+    <p class="small">Please provide accurate details about the issue.</p>
+
+    <form id="complaintForm">
+
+      <label for="name">Student Name</label>
+      <input id="name" required maxlength="100">
+
+      <label for="email">Email Address</label>
+      <input id="email" type="email" required maxlength="150">
+
+      <label for="category">Complaint Category</label>
+      <select id="category" required>
+        <option value="">Select category</option>
+        <option>Maintenance</option>
+        <option>Electrical</option>
+        <option>Water Supply</option>
+        <option>Internet / Wi-Fi</option>
+        <option>Cleanliness</option>
+        <option>Laboratory</option>
+        <option>Classroom</option>
+        <option>Library</option>
+        <option>Safety</option>
+        <option>Other</option>
+      </select>
+
+      <label for="location">Location</label>
+      <input id="location" maxlength="150"
+             placeholder="e.g. Block A, Room 202">
+
+      <label for="subject">Complaint Title</label>
+      <input id="subject" required maxlength="150"
+             placeholder="Briefly describe the issue">
+
+      <label for="description">Detailed Description</label>
+      <textarea id="description" required maxlength="3000"
+                placeholder="Explain the problem..."></textarea>
+
+      <button class="full" id="submitBtn" type="submit">
+        Submit Complaint
+      </button>
+
+      <div id="submitMessage" class="message"></div>
+    </form>
+  </section>
+
+  <section class="card" id="womens">
+    <h2>Women's Welfare Portal</h2>
+    <p>
+      A separate channel for Women's Welfare complaints.
+      These records are stored in a separate restricted spreadsheet.
+    </p>
+    <p class="small">
+      The confidential submission portal is not enabled on this public
+      homepage yet. We will add it after implementing proper access
+      protection. Please do not submit sensitive complaints through
+      the general form.
+    </p>
+  </section>
+
+  <section class="card" id="tracking">
+    <h2>Track Your Complaint</h2>
+    <p>Enter the complaint ID you received after submission.</p>
+
+    <label for="trackingId">Complaint Tracking ID</label>
+    <input id="trackingId" placeholder="e.g. GEN-20261220-ABC123">
+
+    <button id="trackBtn" type="button" onclick="trackComplaint()">
+      Track Complaint
+    </button>
+
+    <div id="trackingMessage" class="message"></div>
+    <div id="trackingResult" class="tracking-result"></div>
+  </section>
+
+  <section class="card" id="iot">
+    <h2>Smart Campus IoT Monitoring</h2>
+    <div class="info-grid">
+      <div class="info-box">
+        <h3>Vibration Monitoring</h3>
+        <p class="small">
+          Sensor-based detection of unusual vibration events.
+        </p>
+      </div>
+      <div class="info-box">
+        <h3>Smoke Detection</h3>
+        <p class="small">
+          Sensor-based smoke alerts for campus safety monitoring.
+        </p>
+      </div>
+    </div>
+    <p class="small">
+      Hardware integration and live alert display will be enabled
+      after connecting the NodeMCU and sensors.
+    </p>
+  </section>
+
+  <section class="card" id="about">
+    <h2>About the Project</h2>
+    <p>
+      The Smart Campus Complaint System aims to digitize campus
+      complaint reporting and improve communication between
+      students and the administration.
+    </p>
+    <ul>
+      <li>Google Apps Script backend.</li>
+      <li>Google Sheets database.</li>
+      <li>Separate Women's Welfare records.</li>
+      <li>Complaint tracking.</li>
+      <li>Future IoT integration using NodeMCU ESP8266.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <strong>PDA College of Engineering</strong>
+  <p>Smart Campus Complaint System</p>
+  <p class="small">Developed as an academic project.</p>
+</footer>
+
+<script>
+  const form = document.getElementById('complaintForm');
+
+  function showMessage(element, message, type) {
+    element.textContent = message;
+    element.className = 'message ' + type;
+  }
+
+  form.addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    const button = document.getElementById('submitBtn');
+    const message = document.getElementById('submitMessage');
+
+    const data = {
+      name: document.getElementById('name').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      category: document.getElementById('category').value,
+      location: document.getElementById('location').value.trim(),
+      subject: document.getElementById('subject').value.trim(),
+      description: document.getElementById('description').value.trim()
+    };
+
+    button.disabled = true;
+    button.textContent = 'Submitting...';
+    message.style.display = 'none';
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        button.disabled = false;
+        button.textContent = 'Submit Complaint';
+
+        if (result && result.success) {
+          showMessage(
+            message,
+            'Complaint submitted successfully! Your tracking ID is: ' +
+            result.complaintId,
+            'success'
+          );
+
+          form.reset();
+        } else {
+          showMessage(
+            message,
+            result.message || 'Submission failed.',
+            'error'
+          );
+        }
+      })
+      .withFailureHandler(function(error) {
+        button.disabled = false;
+        button.textContent = 'Submit Complaint';
+        showMessage(message, error.message || 'Server error.', 'error');
+      })
+      .apiSubmitGeneral(data);
+  });
+
+  function trackComplaint() {
+    const id = document.getElementById('trackingId').value.trim();
+    const button = document.getElementById('trackBtn');
+    const message = document.getElementById('trackingMessage');
+    const resultBox = document.getElementById('trackingResult');
+
+    resultBox.style.display = 'none';
+
+    if (!id) {
+      showMessage(message, 'Please enter a complaint ID.', 'error');
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Checking...';
+    message.style.display = 'none';
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        button.disabled = false;
+        button.textContent = 'Track Complaint';
+
+        if (!result || !result.success) {
+          showMessage(
+            message,
+            result ? result.message : 'Unable to track complaint.',
+            'error'
+          );
+          return;
+        }
+
+        message.style.display = 'none';
+        resultBox.style.display = 'block';
+
+        const date = result.submittedAt
+          ? new Date(result.submittedAt).toLocaleString()
+          : 'Not available';
+
+        resultBox.textContent =
+          'Complaint ID: ' + result.complaintId +
+          '\nCategory: ' + result.category +
+          '\nSubject: ' + result.subject +
+          '\nSubmitted: ' + date +
+          '\nStatus: ' + result.status;
+
+        resultBox.style.whiteSpace = 'pre-line';
+      })
+      .withFailureHandler(function(error) {
+        button.disabled = false;
+        button.textContent = 'Track Complaint';
+        showMessage(message, error.message || 'Tracking error.', 'error');
+      })
+      .apiTrackComplaint(id);
+  }
+</script>
+
+</body>
+</html>
