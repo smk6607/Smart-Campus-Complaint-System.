@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      margin: 0;
+      padding: 25px;
+      font-family: Arial, sans-serif;
+      background: #f5f3f8;
+      color: #333;
+    }
+
+    h1 { color: #87345f; }
+
+    .notice {
+      background: #fff0f5;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    .stat, .panel {
+      background: white;
+      padding: 18px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px #0000000c;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 25px;
+      margin-top: 8px;
+      color: #87345f;
+    }
+
+    .panel {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 850px;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f9edf3;
+      color: #87345f;
+    }
+
+    select, button {
+      padding: 9px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+    }
+
+    button {
+      background: #87345f;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+
+    button:disabled { opacity: .5; }
+
+    #message {
+      margin: 15px 0;
+      white-space: pre-wrap;
+    }
+
+    @media(max-width:600px) {
+      body { padding: 12px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Women's Welfare Dashboard</h1>
+
+<div class="notice">
+  Confidential dashboard. Access restricted to the authorized administrator.
+  Handle all complaint information with care.
+</div>
+
+<div class="stats">
+  <div class="stat">Total Complaints<strong id="total">0</strong></div>
+  <div class="stat">Submitted<strong id="pending">0</strong></div>
+  <div class="stat">In Progress<strong id="progress">0</strong></div>
+  <div class="stat">Resolved<strong id="resolved">0</strong></div>
+</div>
+
+<div id="message">Loading complaints...</div>
+
+<div class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th>Complaint ID</th>
+        <th>Date</th>
+        <th>Name / Email</th>
+        <th>Category</th>
+        <th>Subject</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="complaintRows"></tbody>
+  </table>
+</div>
+
+<script>
+  const message = document.getElementById('message');
+
+  function addCell(row, value) {
+    const cell = document.createElement('td');
+    cell.textContent = value == null ? '' : String(value);
+    row.appendChild(cell);
+    return cell;
+  }
+
+  function loadWomensDashboard() {
+    message.textContent = 'Loading complaints...';
+
+    google.script.run
+      .withSuccessHandler(function(data) {
+        document.getElementById('total').textContent = data.total;
+        document.getElementById('pending').textContent = data.pending;
+        document.getElementById('progress').textContent = data.inProgress;
+        document.getElementById('resolved').textContent = data.resolved;
+
+        const tbody = document.getElementById('complaintRows');
+        tbody.replaceChildren();
+
+        data.complaints.forEach(function(c) {
+          const row = document.createElement('tr');
+
+          addCell(row, c.id);
+          addCell(row, c.timestamp);
+          addCell(row, c.name + '\n' + c.email);
+          addCell(row, c.category);
+          addCell(row, c.subject);
+          addCell(row, c.description);
+
+          const statusCell = document.createElement('td');
+          const select = document.createElement('select');
+
+          ['Submitted', 'In Progress', 'Resolved'].forEach(function(s) {
+            const option = document.createElement('option');
+            option.value = s;
+            option.textContent = s;
+            select.appendChild(option);
+          });
+
+          select.value = c.status;
+          statusCell.appendChild(select);
+          row.appendChild(statusCell);
+
+          const actionCell = document.createElement('td');
+          const button = document.createElement('button');
+          button.textContent = 'Update';
+
+          button.onclick = function() {
+            button.disabled = true;
+            button.textContent = 'Updating...';
+
+            google.script.run
+              .withSuccessHandler(function(result) {
+                message.textContent = result.message +
+                  (result.emailSent
+                    ? ' Email notification sent.'
+                    : ' Email notification not sent.');
+                message.style.color = 'green';
+                loadWomensDashboard();
+              })
+              .withFailureHandler(function(error) {
+                message.textContent = error.message;
+                message.style.color = 'red';
+                button.disabled = false;
+                button.textContent = 'Update';
+              })
+              .updateWomensComplaintStatus(c.id, select.value);
+          };
+
+          actionCell.appendChild(button);
+          row.appendChild(actionCell);
+          tbody.appendChild(row);
+        });
+
+        message.textContent = data.total
+          ? 'Complaints loaded successfully.'
+          : 'No complaints found.';
+        message.style.color = 'green';
+      })
+      .withFailureHandler(function(error) {
+        message.textContent = 'Error: ' + error.message;
+        message.style.color = 'red';
+      })
+      .getWomensDashboardData();
+  }
+
+  loadWomensDashboard();
+</script>
+
+</body>
+</html>
+
