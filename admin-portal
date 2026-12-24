@@ -1,0 +1,246 @@
+
+    
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Women's Welfare Portal</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 25px 15px;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #fce4ec, #ede7f6);
+      color: #333;
+    }
+
+    .container {
+      max-width: 550px;
+      margin: 30px auto;
+      background: white;
+      padding: 28px;
+      border-radius: 18px;
+      box-shadow: 0 8px 30px #00000018;
+    }
+
+    h2 {
+      text-align: center;
+      color: #8e2465;
+      margin-top: 0;
+    }
+
+    .intro {
+      text-align: center;
+      color: #666;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    label {
+      display: block;
+      margin-top: 17px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 7px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 17px;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      background: #96366f;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #message {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .hidden { display: none; }
+
+    .privacy {
+      margin-top: 22px;
+      font-size: 12px;
+      color: #777;
+      text-align: center;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>Women's Welfare Portal</h2>
+
+  <p class="intro">
+    A confidential platform to report women's welfare
+    and campus safety concerns.
+  </p>
+
+  <form id="complaintForm">
+
+    <label>Your Name</label>
+    <input id="name" required maxlength="100">
+
+    <label>Email Address</label>
+    <input id="email" type="email" required maxlength="150">
+
+    <button type="button" id="otpButton" onclick="sendOtp()">
+      Send Email OTP
+    </button>
+
+    <div id="otpSection" class="hidden">
+      <label>Enter 6-digit OTP</label>
+      <input id="otp" inputmode="numeric"
+             maxlength="6" pattern="[0-9]{6}">
+
+      <label>Complaint Category</label>
+      <select id="category" required>
+        <option value="">Select category</option>
+        <option>Campus Safety</option>
+        <option>Harassment</option>
+        <option>Infrastructure</option>
+        <option>Hygiene</option>
+        <option>Other</option>
+      </select>
+
+      <label>Subject</label>
+      <input id="subject" required maxlength="150">
+
+      <label>Describe your complaint</label>
+      <textarea id="description" required maxlength="3000"></textarea>
+
+      <button type="submit" id="submitButton">
+        Submit Complaint
+      </button>
+    </div>
+
+  </form>
+
+  <div id="message"></div>
+
+  <p class="privacy">
+    Your complaint is stored separately from general campus
+    complaints. Please avoid including unnecessary personal
+    information.
+  </p>
+
+</div>
+
+<script>
+  const form = document.getElementById('complaintForm');
+  const message = document.getElementById('message');
+
+  function showMessage(text, success) {
+    message.textContent = text;
+    message.style.color = success ? 'green' : '#c62828';
+  }
+
+  function sendOtp() {
+    const email = document.getElementById('email').value.trim();
+
+    if (!email) {
+      showMessage('Please enter your email address.', false);
+      return;
+    }
+
+    const button = document.getElementById('otpButton');
+    button.disabled = true;
+    button.textContent = 'Sending OTP...';
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        showMessage(result.message, true);
+        document.getElementById('otpSection').classList.remove('hidden');
+        button.textContent = 'OTP Sent';
+      })
+      .withFailureHandler(function(error) {
+        showMessage(error.message, false);
+        button.disabled = false;
+        button.textContent = 'Send Email OTP';
+      })
+      .requestWomensOtp(email);
+  }
+
+  form.addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    const button = document.getElementById('submitButton');
+    const data = {
+      name: document.getElementById('name').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      category: document.getElementById('category').value,
+      subject: document.getElementById('subject').value.trim(),
+      description: document.getElementById('description').value.trim()
+    };
+
+    const otp = document.getElementById('otp').value.trim();
+
+    if (!/^[0-9]{6}$/.test(otp)) {
+      showMessage('Enter the 6-digit OTP.', false);
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Submitting...';
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        showMessage(
+          result.message || 'Complaint submitted successfully!',
+          true
+        );
+        form.reset();
+        document.getElementById('otpSection').classList.add('hidden');
+        document.getElementById('otpButton').disabled = false;
+        document.getElementById('otpButton').textContent = 'Send Email OTP';
+        button.disabled = false;
+        button.textContent = 'Submit Complaint';
+      })
+      .withFailureHandler(function(error) {
+        showMessage(error.message, false);
+        button.disabled = false;
+        button.textContent = 'Submit Complaint';
+      })
+      .submitWomensWithOtp(data, otp);
+  });
+</script>
+
+</body>
+</html>
+
+  </body>
+</html>
