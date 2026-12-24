@@ -1,0 +1,24 @@
+# Smart Campus Complaint System
+
+A web-based complaint management system developed
+for PDA College of Engineering.
+
+## Technologies Used
+- HTML, CSS, JavaScript
+- Google Apps Script
+- Google Sheets
+
+## Modules
+- General Complaint Portal
+- Women's Welfare Complaint Portal
+- Admin Dashboard
+- Complaint Tracking
+- Email Notifications
+
+## Future Scope
+- IoT integration using NodeMCU ESP8266
+- Smoke and vibration sensor alerts
+
+## Project Status
+Software modules implemented and tested.
+IoT hardware integration is pending.
